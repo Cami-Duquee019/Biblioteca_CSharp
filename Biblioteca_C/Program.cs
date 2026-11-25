@@ -508,6 +508,7 @@ void DemostrarServicios()
     foreach (var libro in libroService.BuscarPorAutor("García")) Console.WriteLine($"Autor encontrado: {libro.DetalleCompleto()}");
     Console.WriteLine($"Usuario por documento: {usuarioService.BuscarPorDocumento("1020304050")?.ResumenCorto() ?? "No encontrado"}");
     foreach (var activo in prestamoService.BuscarPorEstado(EstadoPrestamo.Activo)) Console.WriteLine($"Préstamo activo: {activo.ResumenCorto()}");
+    foreach (var vencido in prestamoService.BuscarVencidos()) Console.WriteLine($"Préstamo vencido: {vencido.ResumenCorto()}");
 
     Console.WriteLine("\n--- Ordenaciones ---");
     foreach (var libro in libroService.OrdenarPorTitulo()) Console.WriteLine($"Libro: {libro.Titulo}");

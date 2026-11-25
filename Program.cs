@@ -522,6 +522,10 @@ void DemostrarServicios()
     {
         Console.WriteLine($"Préstamo activo: {activo.ResumenCorto()}");
     }
+    foreach (var vencido in prestamoService.BuscarVencidos())
+    {
+        Console.WriteLine($"Préstamo vencido: {vencido.ResumenCorto()}");
+    }
 
     Console.WriteLine("\n--- Ordenaciones ---");
     foreach (var libro in libroService.OrdenarPorTitulo()) Console.WriteLine($"Libro: {libro.Titulo}");
