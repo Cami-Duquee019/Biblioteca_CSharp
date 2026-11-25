@@ -1,5 +1,6 @@
 using System;
 using Biblioteca_C.Models;
+using Biblioteca_C.Services;
 
 void ShowMainMenu()
 {
@@ -11,6 +12,7 @@ void ShowMainMenu()
     Console.WriteLine("5. Guardar / Cargar datos");
     Console.WriteLine("6. Salir");
     Console.WriteLine("7. Demostrar modelos (EV-07)");
+    Console.WriteLine("8. Demostrar colecciones y servicios (EV-08)");
 }
 
 void ShowBooksMenu()
@@ -481,6 +483,50 @@ void DemostrarObjetosPrueba()
     Console.WriteLine($"Días transcurridos: {prestamo.DiasTranscurridos()}");
 }
 
+void DemostrarServicios()
+{
+    var libroService = new LibroService();
+    var usuarioService = new UsuarioService();
+    var prestamoService = new PrestamoService();
+
+    var libro1 = new Libro { Id = 1, Isbn = "978-958-42-1234-5", Titulo = "Cien años de soledad", Autor = "Gabriel García Márquez", AnioPublicacion = 1967, Categoria = "Novela", Disponible = true };
+    var libro2 = new Libro { Id = 2, Isbn = "978-84-376-0494-7", Titulo = "Don Quijote", Autor = "Miguel de Cervantes", AnioPublicacion = 1605, Categoria = "Clásico", Disponible = false };
+    var usuario1 = new Usuario { Id = 1, Documento = "1020304050", Nombre = "Ana Pérez", Correo = "ana@example.com", Telefono = "3001234567", Activo = true };
+    var usuario2 = new Usuario { Id = 2, Documento = "5060708090", Nombre = "Luis Gómez", Correo = "luis@example.com", Telefono = "3107654321", Activo = false };
+    var prestamo = new Prestamo { Id = 1, Libro = libro2, Usuario = usuario1, FechaPrestamo = DateTime.Today.AddDays(-17), FechaVencimiento = DateTime.Today.AddDays(-3), FechaDevolucion = null, Estado = EstadoPrestamo.Activo };
+
+    libroService.AgregarLibro(libro1);
+    libroService.AgregarLibro(libro2);
+    usuarioService.AgregarUsuario(usuario1);
+    usuarioService.AgregarUsuario(usuario2);
+    prestamoService.AgregarPrestamo(prestamo);
+
+    Console.WriteLine("\n--- Colecciones con List<T> ---");
+    foreach (var libro in libroService.ObtenerTodos()) Console.WriteLine(libro.ResumenCorto());
+
+    Console.WriteLine("\n--- Búsquedas ---");
+    foreach (var libro in libroService.BuscarPorAutor("García")) Console.WriteLine($"Autor encontrado: {libro.DetalleCompleto()}");
+    Console.WriteLine($"Usuario por documento: {usuarioService.BuscarPorDocumento("1020304050")?.ResumenCorto() ?? "No encontrado"}");
+    foreach (var activo in prestamoService.BuscarPorEstado(EstadoPrestamo.Activo)) Console.WriteLine($"Préstamo activo: {activo.ResumenCorto()}");
+
+    Console.WriteLine("\n--- Ordenaciones ---");
+    foreach (var libro in libroService.OrdenarPorTitulo()) Console.WriteLine($"Libro: {libro.Titulo}");
+    foreach (var usuario in usuarioService.OrdenarPorNombre()) Console.WriteLine($"Usuario: {usuario.Nombre}");
+    foreach (var item in prestamoService.OrdenarPorFechaVencimiento()) Console.WriteLine($"Préstamo: {item.FechaVencimiento:dd/MM/yyyy}");
+
+    Console.WriteLine("\n--- KPIs ---");
+    Console.WriteLine($"Libros: total={libroService.TotalLibros}, disponibles={libroService.LibrosDisponibles}, prestados={libroService.LibrosPrestados}");
+    Console.WriteLine($"Usuarios: total={usuarioService.TotalUsuarios}, activos={usuarioService.UsuariosActivos}, inactivos={usuarioService.UsuariosInactivos}");
+    Console.WriteLine($"Préstamos: total={prestamoService.TotalPrestamos}, activos={prestamoService.PrestamosActivos}, vencidos={prestamoService.PrestamosVencidos}, devueltos={prestamoService.PrestamosDevueltos}");
+    Console.WriteLine($"Promedio de días de préstamo: {prestamoService.PromedioDiasPrestamo():0.0}");
+
+    Console.WriteLine("\n--- Array vs List<T> ---");
+    Libro[] arreglo = { libro1, libro2 };
+    List<Libro> lista = new() { libro1, libro2 };
+    Console.WriteLine($"Array: tamaño fijo ({arreglo.Length}); acceso por índice y sin operaciones dinámicas integradas.");
+    Console.WriteLine($"List<T>: tamaño dinámico ({lista.Count}); permite agregar, eliminar, buscar, ordenar y filtrar.");
+}
+
 void ConfirmExitAndSave()
 {
     if (ReadYesNo("¿Guardar antes de salir? (S/N): ") == "S")
@@ -524,6 +570,9 @@ void RunApplication()
                 break;
             case "7":
                 DemostrarObjetosPrueba();
+                break;
+            case "8":
+                DemostrarServicios();
                 break;
             default:
                 Console.WriteLine("Opción no válida. Intenta de nuevo.");
