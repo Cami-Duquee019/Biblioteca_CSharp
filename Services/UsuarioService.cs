@@ -25,6 +25,9 @@ public class UsuarioService
     public IReadOnlyList<Usuario> BuscarPorNombre(string nombre) =>
         usuarios.Where(u => u.Nombre.Contains(nombre, StringComparison.OrdinalIgnoreCase)).ToList();
 
+    public IReadOnlyList<Usuario> BuscarPorEstado(bool activo) =>
+        usuarios.Where(u => u.Activo == activo).ToList();
+
     public IReadOnlyList<Usuario> OrdenarPorNombre() =>
         usuarios.OrderBy(u => u.Nombre, StringComparer.OrdinalIgnoreCase).ToList();
 
