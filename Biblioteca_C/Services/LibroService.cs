@@ -17,7 +17,9 @@ public class LibroService
     public IReadOnlyList<Libro> BuscarPorIsbn(string isbn) => libros.Where(l => l.Isbn.Contains(isbn, StringComparison.OrdinalIgnoreCase)).ToList();
     public IReadOnlyList<Libro> BuscarPorTitulo(string titulo) => libros.Where(l => l.Titulo.Contains(titulo, StringComparison.OrdinalIgnoreCase)).ToList();
     public IReadOnlyList<Libro> BuscarPorAutor(string autor) => libros.Where(l => l.Autor.Contains(autor, StringComparison.OrdinalIgnoreCase)).ToList();
+    public IReadOnlyList<Libro> BuscarPorCategoria(string categoria) => libros.Where(l => l.Categoria.Contains(categoria, StringComparison.OrdinalIgnoreCase)).ToList();
     public IReadOnlyList<Libro> OrdenarPorTitulo() => libros.OrderBy(l => l.Titulo, StringComparer.OrdinalIgnoreCase).ToList();
+    public IReadOnlyList<Libro> OrdenarPorAnio() => libros.OrderBy(l => l.AnioPublicacion).ToList();
     public int TotalLibros => libros.Count;
     public int LibrosDisponibles => libros.Count(l => l.Disponible);
     public int LibrosPrestados => libros.Count(l => !l.Disponible);
