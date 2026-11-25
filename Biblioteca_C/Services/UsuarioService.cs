@@ -16,6 +16,7 @@ public class UsuarioService
     public Usuario? BuscarPorId(int id) => usuarios.FirstOrDefault(u => u.Id == id);
     public Usuario? BuscarPorDocumento(string documento) => usuarios.FirstOrDefault(u => u.Documento.Equals(documento, StringComparison.OrdinalIgnoreCase));
     public IReadOnlyList<Usuario> BuscarPorNombre(string nombre) => usuarios.Where(u => u.Nombre.Contains(nombre, StringComparison.OrdinalIgnoreCase)).ToList();
+    public IReadOnlyList<Usuario> BuscarPorEstado(bool activo) => usuarios.Where(u => u.Activo == activo).ToList();
     public IReadOnlyList<Usuario> OrdenarPorNombre() => usuarios.OrderBy(u => u.Nombre, StringComparer.OrdinalIgnoreCase).ToList();
     public int TotalUsuarios => usuarios.Count;
     public int UsuariosActivos => usuarios.Count(u => u.Activo);
