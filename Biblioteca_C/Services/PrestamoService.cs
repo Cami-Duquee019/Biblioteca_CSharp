@@ -15,6 +15,7 @@ public class PrestamoService
     public IReadOnlyList<Prestamo> ObtenerTodos() => prestamos.AsReadOnly();
     public Prestamo? BuscarPorId(int id) => prestamos.FirstOrDefault(p => p.Id == id);
     public IReadOnlyList<Prestamo> BuscarPorEstado(EstadoPrestamo estado) => prestamos.Where(p => p.Estado == estado).ToList();
+    public IReadOnlyList<Prestamo> BuscarVencidos() => prestamos.Where(p => p.EstaVencido()).ToList();
     public IReadOnlyList<Prestamo> OrdenarPorFechaVencimiento() => prestamos.OrderBy(p => p.FechaVencimiento).ToList();
     public int TotalPrestamos => prestamos.Count;
     public int PrestamosActivos => prestamos.Count(p => p.Estado == EstadoPrestamo.Activo);

@@ -22,6 +22,9 @@ public class PrestamoService
     public IReadOnlyList<Prestamo> BuscarPorEstado(EstadoPrestamo estado) =>
         prestamos.Where(p => p.Estado == estado).ToList();
 
+    public IReadOnlyList<Prestamo> BuscarVencidos() =>
+        prestamos.Where(p => p.EstaVencido()).ToList();
+
     public IReadOnlyList<Prestamo> OrdenarPorFechaVencimiento() =>
         prestamos.OrderBy(p => p.FechaVencimiento).ToList();
 
