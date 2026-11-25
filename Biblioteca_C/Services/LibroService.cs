@@ -1,0 +1,24 @@
+using Biblioteca_C.Models;
+
+namespace Biblioteca_C.Services;
+
+public class LibroService
+{
+    private readonly List<Libro> libros = new();
+
+    public void AgregarLibro(Libro libro) => libros.Add(libro);
+    public bool EliminarLibro(int id)
+    {
+        var libro = BuscarPorId(id);
+        return libro is not null && libros.Remove(libro);
+    }
+    public IReadOnlyList<Libro> ObtenerTodos() => libros.AsReadOnly();
+    public Libro? BuscarPorId(int id) => libros.FirstOrDefault(l => l.Id == id);
+    public IReadOnlyList<Libro> BuscarPorIsbn(string isbn) => libros.Where(l => l.Isbn.Contains(isbn, StringComparison.OrdinalIgnoreCase)).ToList();
+    public IReadOnlyList<Libro> BuscarPorTitulo(string titulo) => libros.Where(l => l.Titulo.Contains(titulo, StringComparison.OrdinalIgnoreCase)).ToList();
+    public IReadOnlyList<Libro> BuscarPorAutor(string autor) => libros.Where(l => l.Autor.Contains(autor, StringComparison.OrdinalIgnoreCase)).ToList();
+    public IReadOnlyList<Libro> OrdenarPorTitulo() => libros.OrderBy(l => l.Titulo, StringComparer.OrdinalIgnoreCase).ToList();
+    public int TotalLibros => libros.Count;
+    public int LibrosDisponibles => libros.Count(l => l.Disponible);
+    public int LibrosPrestados => libros.Count(l => !l.Disponible);
+}
