@@ -6,13 +6,27 @@ public class UsuarioService
 {
     private readonly List<Usuario> usuarios = new();
 
-    public void AgregarUsuario(Usuario usuario) => usuarios.Add(usuario);
+    public bool AgregarUsuario(Usuario usuario)
+    {
+        ArgumentNullException.ThrowIfNull(usuario);
+
+        if (usuarios.Any(u => u.Id == usuario.Id ||
+                              u.Documento.Equals(usuario.Documento, StringComparison.OrdinalIgnoreCase)))
+        {
+            return false;
+        }
+
+        usuarios.Add(usuario);
+        return true;
+    }
 
     public bool EliminarUsuario(int id)
     {
         var usuario = BuscarPorId(id);
         return usuario is not null && usuarios.Remove(usuario);
     }
+
+    public void Vaciar() => usuarios.Clear();
 
     public IReadOnlyList<Usuario> ObtenerTodos() => usuarios.AsReadOnly();
 

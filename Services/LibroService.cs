@@ -6,13 +6,27 @@ public class LibroService
 {
     private readonly List<Libro> libros = new();
 
-    public void AgregarLibro(Libro libro) => libros.Add(libro);
+    public bool AgregarLibro(Libro libro)
+    {
+        ArgumentNullException.ThrowIfNull(libro);
+
+        if (libros.Any(l => l.Id == libro.Id ||
+                            l.Isbn.Equals(libro.Isbn, StringComparison.OrdinalIgnoreCase)))
+        {
+            return false;
+        }
+
+        libros.Add(libro);
+        return true;
+    }
 
     public bool EliminarLibro(int id)
     {
         var libro = BuscarPorId(id);
         return libro is not null && libros.Remove(libro);
     }
+
+    public void Vaciar() => libros.Clear();
 
     public IReadOnlyList<Libro> ObtenerTodos() => libros.AsReadOnly();
 

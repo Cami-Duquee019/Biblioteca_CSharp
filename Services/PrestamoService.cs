@@ -6,13 +6,26 @@ public class PrestamoService
 {
     private readonly List<Prestamo> prestamos = new();
 
-    public void AgregarPrestamo(Prestamo prestamo) => prestamos.Add(prestamo);
+    public bool AgregarPrestamo(Prestamo prestamo)
+    {
+        ArgumentNullException.ThrowIfNull(prestamo);
+
+        if (prestamos.Any(p => p.Id == prestamo.Id))
+        {
+            return false;
+        }
+
+        prestamos.Add(prestamo);
+        return true;
+    }
 
     public bool EliminarPrestamo(int id)
     {
         var prestamo = BuscarPorId(id);
         return prestamo is not null && prestamos.Remove(prestamo);
     }
+
+    public void Vaciar() => prestamos.Clear();
 
     public IReadOnlyList<Prestamo> ObtenerTodos() => prestamos.AsReadOnly();
 
