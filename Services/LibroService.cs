@@ -1,57 +1,56 @@
+using Biblioteca_C.Repositories;
 using Biblioteca_C.Models;
 
 namespace Biblioteca_C.Services;
 
 public class LibroService
 {
-    private readonly List<Libro> libros = new();
+    private readonly ILibroRepository _repositorio;
+    public LibroService(ILibroRepository repositorio) => _repositorio = repositorio;
 
     public bool AgregarLibro(Libro libro)
     {
         ArgumentNullException.ThrowIfNull(libro);
 
-        if (libros.Any(l => l.Id == libro.Id ||
-                            l.Isbn.Equals(libro.Isbn, StringComparison.OrdinalIgnoreCase)))
-        {
-            return false;
-        }
-
-        libros.Add(libro);
-        return true;
+        try { _repositorio.Crear(libro); return true; }
+        catch (Microsoft.Data.Sqlite.SqliteException ex) when (ex.SqliteErrorCode == 19) { throw new InvalidOperationException("El ID o ISBN del libro ya existe.", ex); }
     }
 
     public bool EliminarLibro(int id)
     {
-        var libro = BuscarPorId(id);
-        return libro is not null && libros.Remove(libro);
+        return _repositorio.Eliminar(id);
     }
 
-    public void Vaciar() => libros.Clear();
+    public void Vaciar()
+    {
+        foreach (var libro in ObtenerTodos().ToList()) _repositorio.Eliminar(libro.Id);
+    }
 
-    public IReadOnlyList<Libro> ObtenerTodos() => libros.AsReadOnly();
+    public IReadOnlyList<Libro> ObtenerTodos() => _repositorio.ObtenerTodos();
 
     public Libro? BuscarPorId(int id) =>
-        libros.FirstOrDefault(l => l.Id == id);
+        _repositorio.ObtenerPorId(id);
 
     public IReadOnlyList<Libro> BuscarPorIsbn(string isbn) =>
-        libros.Where(l => l.Isbn.Contains(isbn, StringComparison.OrdinalIgnoreCase)).ToList();
+        ObtenerTodos().Where(l => l.Isbn.Contains(isbn, StringComparison.OrdinalIgnoreCase)).ToList();
 
     public IReadOnlyList<Libro> BuscarPorTitulo(string titulo) =>
-        libros.Where(l => l.Titulo.Contains(titulo, StringComparison.OrdinalIgnoreCase)).ToList();
+        ObtenerTodos().Where(l => l.Titulo.Contains(titulo, StringComparison.OrdinalIgnoreCase)).ToList();
 
     public IReadOnlyList<Libro> BuscarPorAutor(string autor) =>
-        libros.Where(l => l.Autor.Contains(autor, StringComparison.OrdinalIgnoreCase)).ToList();
+        ObtenerTodos().Where(l => l.Autor.Contains(autor, StringComparison.OrdinalIgnoreCase)).ToList();
 
     public IReadOnlyList<Libro> BuscarPorCategoria(string categoria) =>
-        libros.Where(l => l.Categoria.Contains(categoria, StringComparison.OrdinalIgnoreCase)).ToList();
+        ObtenerTodos().Where(l => l.Categoria.Contains(categoria, StringComparison.OrdinalIgnoreCase)).ToList();
 
     public IReadOnlyList<Libro> OrdenarPorTitulo() =>
-        libros.OrderBy(l => l.Titulo, StringComparer.OrdinalIgnoreCase).ToList();
+        ObtenerTodos().OrderBy(l => l.Titulo, StringComparer.OrdinalIgnoreCase).ToList();
 
     public IReadOnlyList<Libro> OrdenarPorAnio() =>
-        libros.OrderBy(l => l.AnioPublicacion).ToList();
+        ObtenerTodos().OrderBy(l => l.AnioPublicacion).ToList();
 
-    public int TotalLibros => libros.Count;
-    public int LibrosDisponibles => libros.Count(l => l.Disponible);
-    public int LibrosPrestados => libros.Count(l => !l.Disponible);
+    public int TotalLibros => _repositorio.Contar();
+    public int LibrosDisponibles => ObtenerTodos().Count(l => l.Disponible);
+    public int LibrosPrestados => ObtenerTodos().Count(l => !l.Disponible);
+    public bool Actualizar(Libro libro) => _repositorio.Actualizar(libro);
 }
