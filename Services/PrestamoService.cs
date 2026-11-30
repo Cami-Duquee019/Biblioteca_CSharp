@@ -1,58 +1,61 @@
+using Biblioteca_C.Repositories;
 using Biblioteca_C.Models;
 
 namespace Biblioteca_C.Services;
 
 public class PrestamoService
 {
-    private readonly List<Prestamo> prestamos = new();
+    private readonly IPrestamoRepository _repositorio;
+    public PrestamoService(IPrestamoRepository repositorio) => _repositorio = repositorio;
 
     public bool AgregarPrestamo(Prestamo prestamo)
     {
         ArgumentNullException.ThrowIfNull(prestamo);
 
-        if (prestamos.Any(p => p.Id == prestamo.Id))
-        {
-            return false;
-        }
-
-        prestamos.Add(prestamo);
-        return true;
+        try { _repositorio.Crear(prestamo); return true; }
+        catch (Microsoft.Data.Sqlite.SqliteException ex) when (ex.SqliteErrorCode == 19) { throw new InvalidOperationException("El ID del préstamo ya existe.", ex); }
     }
 
     public bool EliminarPrestamo(int id)
     {
-        var prestamo = BuscarPorId(id);
-        return prestamo is not null && prestamos.Remove(prestamo);
+        return _repositorio.Eliminar(id);
     }
 
-    public void Vaciar() => prestamos.Clear();
+    public void Vaciar()
+    {
+        foreach (var prestamo in ObtenerTodos().Where(p => p.Estado == EstadoPrestamo.Devuelto).ToList())
+            _repositorio.Eliminar(prestamo.Id);
+    }
 
-    public IReadOnlyList<Prestamo> ObtenerTodos() => prestamos.AsReadOnly();
+    public IReadOnlyList<Prestamo> ObtenerTodos() => _repositorio.ObtenerTodos();
 
     public Prestamo? BuscarPorId(int id) =>
-        prestamos.FirstOrDefault(p => p.Id == id);
+        _repositorio.ObtenerPorId(id);
 
     public IReadOnlyList<Prestamo> BuscarPorEstado(EstadoPrestamo estado) =>
-        prestamos.Where(p => p.Estado == estado).ToList();
+        ObtenerTodos().Where(p => p.Estado == estado).ToList();
 
     public IReadOnlyList<Prestamo> BuscarVencidos() =>
-        prestamos.Where(p => p.EstaVencido()).ToList();
+        ObtenerTodos().Where(p => p.EstaVencido()).ToList();
 
     public IReadOnlyList<Prestamo> OrdenarPorFechaVencimiento() =>
-        prestamos.OrderBy(p => p.FechaVencimiento).ToList();
+        ObtenerTodos().OrderBy(p => p.FechaVencimiento).ToList();
 
-    public int TotalPrestamos => prestamos.Count;
-    public int PrestamosActivos => prestamos.Count(p => p.Estado == EstadoPrestamo.Activo);
-    public int PrestamosVencidos => prestamos.Count(p => p.EstaVencido());
-    public int PrestamosDevueltos => prestamos.Count(p => p.Estado == EstadoPrestamo.Devuelto);
+    public int TotalPrestamos => ObtenerTodos().Count;
+    public int PrestamosActivos => _repositorio.ContarActivos();
+    public int PrestamosVencidos => ObtenerTodos().Count(p => p.EstaVencido());
+    public int PrestamosDevueltos => ObtenerTodos().Count(p => p.Estado == EstadoPrestamo.Devuelto);
 
     public double PromedioDiasPrestamo()
     {
-        if (prestamos.Count == 0)
+        var todos = ObtenerTodos();
+        if (todos.Count == 0)
         {
             return 0;
         }
 
-        return prestamos.Average(p => p.DiasTranscurridos());
+        return todos.Average(p => p.DiasTranscurridos());
     }
+    public bool Actualizar(Prestamo prestamo) => _repositorio.Actualizar(prestamo);
+    public bool RegistrarDevolucion(int id) => _repositorio.RegistrarDevolucion(id);
 }
