@@ -11,6 +11,7 @@ public class LibroService
     public bool AgregarLibro(Libro libro)
     {
         ArgumentNullException.ThrowIfNull(libro);
+        ValidarLibro(libro);
 
         try { _repositorio.Crear(libro); return true; }
         catch (Microsoft.Data.Sqlite.SqliteException ex) when (ex.SqliteErrorCode == 19) { throw new InvalidOperationException("El ID o ISBN del libro ya existe.", ex); }
@@ -52,5 +53,20 @@ public class LibroService
     public int TotalLibros => _repositorio.Contar();
     public int LibrosDisponibles => ObtenerTodos().Count(l => l.Disponible);
     public int LibrosPrestados => ObtenerTodos().Count(l => !l.Disponible);
-    public bool Actualizar(Libro libro) => _repositorio.Actualizar(libro);
+    public bool Actualizar(Libro libro)
+    {
+        ArgumentNullException.ThrowIfNull(libro);
+        ValidarLibro(libro);
+        return _repositorio.Actualizar(libro);
+    }
+
+    private static void ValidarLibro(Libro libro)
+    {
+        if (libro.Id <= 0) throw new InvalidOperationException("El ID del libro debe ser mayor que cero.");
+        if (string.IsNullOrWhiteSpace(libro.Isbn)) throw new InvalidOperationException("El ISBN no puede estar vacío.");
+        if (string.IsNullOrWhiteSpace(libro.Titulo)) throw new InvalidOperationException("El título no puede estar vacío.");
+        if (string.IsNullOrWhiteSpace(libro.Autor)) throw new InvalidOperationException("El autor no puede estar vacío.");
+        if (libro.AnioPublicacion <= 0) throw new InvalidOperationException("El año de publicación debe ser mayor que cero.");
+        if (string.IsNullOrWhiteSpace(libro.Categoria)) throw new InvalidOperationException("La categoría no puede estar vacía.");
+    }
 }

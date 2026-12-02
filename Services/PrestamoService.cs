@@ -11,6 +11,7 @@ public class PrestamoService
     public bool AgregarPrestamo(Prestamo prestamo)
     {
         ArgumentNullException.ThrowIfNull(prestamo);
+        ValidarPrestamo(prestamo);
 
         try { _repositorio.Crear(prestamo); return true; }
         catch (Microsoft.Data.Sqlite.SqliteException ex) when (ex.SqliteErrorCode == 19) { throw new InvalidOperationException("El ID del préstamo ya existe.", ex); }
@@ -56,6 +57,21 @@ public class PrestamoService
 
         return todos.Average(p => p.DiasTranscurridos());
     }
-    public bool Actualizar(Prestamo prestamo) => _repositorio.Actualizar(prestamo);
+    public bool Actualizar(Prestamo prestamo)
+    {
+        ArgumentNullException.ThrowIfNull(prestamo);
+        return _repositorio.Actualizar(prestamo);
+    }
     public bool RegistrarDevolucion(int id) => _repositorio.RegistrarDevolucion(id);
+
+    private static void ValidarPrestamo(Prestamo prestamo)
+    {
+        if (prestamo.Id <= 0) throw new InvalidOperationException("El ID del préstamo debe ser mayor que cero.");
+        if (prestamo.Libro.Id <= 0) throw new InvalidOperationException("El libro seleccionado no es válido.");
+        if (!prestamo.Libro.Disponible) throw new LibroNoDisponibleException("El libro no está disponible.");
+        if (prestamo.Usuario.Id <= 0) throw new InvalidOperationException("El usuario seleccionado no es válido.");
+        if (!prestamo.Usuario.Activo) throw new UsuarioInactivoException("El usuario está inactivo.");
+        if (prestamo.FechaVencimiento.Date <= prestamo.FechaPrestamo.Date)
+            throw new InvalidOperationException("La fecha límite debe ser posterior a la fecha de préstamo.");
+    }
 }

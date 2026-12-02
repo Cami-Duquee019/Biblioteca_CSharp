@@ -52,6 +52,10 @@ void EjecutarAplicacion()
         {
             Console.WriteLine(ex.Message);
         }
+        catch (UsuarioInactivoException ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
         catch (InvalidOperationException ex)
         {
             Console.WriteLine(ex.Message);

@@ -11,6 +11,7 @@ public class UsuarioService
     public bool AgregarUsuario(Usuario usuario)
     {
         ArgumentNullException.ThrowIfNull(usuario);
+        ValidarUsuario(usuario);
 
         try { _repositorio.Crear(usuario); return true; }
         catch (Microsoft.Data.Sqlite.SqliteException ex) when (ex.SqliteErrorCode == 19) { throw new InvalidOperationException("El ID o documento del usuario ya existe.", ex); }
@@ -46,5 +47,19 @@ public class UsuarioService
     public int TotalUsuarios => ObtenerTodos().Count;
     public int UsuariosActivos => ObtenerTodos().Count(u => u.Activo);
     public int UsuariosInactivos => ObtenerTodos().Count(u => !u.Activo);
-    public bool Actualizar(Usuario usuario) => _repositorio.Actualizar(usuario);
+    public bool Actualizar(Usuario usuario)
+    {
+        ArgumentNullException.ThrowIfNull(usuario);
+        ValidarUsuario(usuario);
+        return _repositorio.Actualizar(usuario);
+    }
+
+    private static void ValidarUsuario(Usuario usuario)
+    {
+        if (usuario.Id <= 0) throw new InvalidOperationException("El ID del usuario debe ser mayor que cero.");
+        if (string.IsNullOrWhiteSpace(usuario.Documento)) throw new InvalidOperationException("El documento no puede estar vacío.");
+        if (string.IsNullOrWhiteSpace(usuario.Nombre)) throw new InvalidOperationException("El nombre no puede estar vacío.");
+        if (string.IsNullOrWhiteSpace(usuario.Correo)) throw new InvalidOperationException("El correo no puede estar vacío.");
+        if (string.IsNullOrWhiteSpace(usuario.Telefono)) throw new InvalidOperationException("El teléfono no puede estar vacío.");
+    }
 }
