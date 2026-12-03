@@ -29,6 +29,8 @@ void EjecutarAplicacion()
         Console.WriteLine("3. Préstamos");
         Console.WriteLine("4. Búsquedas y reportes");
         Console.WriteLine("5. Reiniciar datos");
+        Console.WriteLine("6. Validar edad");
+        Console.WriteLine("7. Probar reproductor");
         Console.WriteLine("0. Salir");
 
         try
@@ -40,6 +42,8 @@ void EjecutarAplicacion()
                 case 3: MenuPrestamos(); break;
                 case 4: MenuReportes(); break;
                 case 5: ReiniciarDatos(); break;
+                case 6: ValidarEdad(); break;
+                case 7: ProbarReproductor(); break;
                 case 0: return;
                 default: Console.WriteLine("Opción no válida."); break;
             }
@@ -49,6 +53,14 @@ void EjecutarAplicacion()
             Console.WriteLine("Los datos incumplen una restricción. El ISBN, documento o identificador ya existe.");
         }
         catch (LibroNoDisponibleException ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
+        catch (UsuarioInactivoException ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
+        catch (EdadInvalidaException ex)
         {
             Console.WriteLine(ex.Message);
         }
@@ -209,7 +221,7 @@ void MenuPrestamos()
             case 1:
                 var usuario = usuarios.BuscarPorId(LeerEntero("ID de usuario"));
                 if (usuario is null) { Console.WriteLine("Usuario no encontrado."); break; }
-                if (!usuario.Activo) throw new InvalidOperationException("El usuario está inactivo.");
+                if (!usuario.Activo) throw new UsuarioInactivoException("El usuario está inactivo.");
                 var libro = libros.BuscarPorId(LeerEntero("ID de libro"));
                 if (libro is null) { Console.WriteLine("Libro no encontrado."); break; }
                 if (!libro.Disponible) throw new LibroNoDisponibleException("El libro no está disponible.");
@@ -263,6 +275,47 @@ void ReiniciarDatos()
     foreach (var usuario in usuarios.ObtenerTodos().ToList()) usuarios.EliminarUsuario(usuario.Id);
     SembrarDatosSiEstaVacio();
     Console.WriteLine("Datos reiniciados.");
+}
+
+void ValidarEdad()
+{
+    try
+    {
+        Console.Write("Ingrese la edad: ");
+        var entrada = Console.ReadLine();
+
+        if (!int.TryParse(entrada, out var edad))
+            throw new FormatException("La edad debe ser un valor numérico.");
+
+        if (edad < 0 || edad > 120)
+            throw new EdadInvalidaException("La edad debe estar entre 0 y 120 años.");
+
+        Console.WriteLine($"Edad válida: {edad} años.");
+    }
+    catch (FormatException ex)
+    {
+        Console.WriteLine($"Entrada no válida: {ex.Message}");
+    }
+    catch (EdadInvalidaException ex)
+    {
+        Console.WriteLine($"Entrada fuera de rango: {ex.Message}");
+    }
+    finally
+    {
+        Console.WriteLine("Cierre del proceso de validación de edad.");
+    }
+}
+
+void ProbarReproductor()
+{
+    var reproductor = new MusicPlayer();
+    reproductor.LoadTrack("Biblioteca - Pista de prueba");
+    IMediaPlayer contrato = reproductor;
+
+    Console.WriteLine("Pista cargada: " + contrato.GetCurrentTrack());
+    contrato.Play();
+    contrato.Pause();
+    contrato.Stop();
 }
 
 void ListarLibros(IReadOnlyList<Libro> items)
